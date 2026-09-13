@@ -66,6 +66,14 @@
             0%, 100% { height: 6px; }
             50% { height: 16px; }
         }
+        /* 新增：卡片浮現動畫 */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up {
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
@@ -134,13 +142,13 @@
                     </div>
 
                     <!-- Panel: Generate -->
-                    <div id="panel-generate" class="p-6 space-y-4">
+                    <div id="panel-generate" class="p-6 space-y-4 bg-slate-50/50">
                         <h2 class="text-lg font-bold text-slate-800 mb-2 flex items-center">
                             情境設定
                         </h2>
                         <div>
                             <label class="block text-sm font-medium text-slate-700 mb-1">應用場合 (Occasion)</label>
-                            <select id="occasionInput" class="w-full rounded-md border-slate-300 shadow-sm focus:border-slate-500 focus:ring focus:ring-slate-200 p-2 border bg-slate-50">
+                            <select id="occasionInput" onchange="toggleCustomOccasion()" class="w-full rounded-lg border-slate-300 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 p-2.5 border bg-white transition-colors">
                                 <option value="" disabled selected>請選擇場合...</option>
                                 <option value="課程開場">課程開場</option>
                                 <option value="演講致詞">演講致詞</option>
@@ -148,15 +156,17 @@
                                 <option value="募資簡報">募資簡報</option>
                                 <option value="自我介紹">自我介紹</option>
                                 <option value="婚禮致詞">婚禮致詞</option>
+                                <option value="other">其他 (自填)</option>
                             </select>
+                            <input type="text" id="customOccasionInput" placeholder="請輸入您的自訂場合..." class="hidden w-full rounded-lg border-slate-300 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 p-2.5 border bg-white mt-2 transition-colors">
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-slate-700 mb-1">演講/內容主題 (Topic)</label>
-                            <textarea id="topicInput" rows="3" placeholder="例如：生成式 AI 在品牌行銷中的應用，或是如何克服上台恐懼..." class="w-full rounded-md border-slate-300 shadow-sm focus:border-slate-500 focus:ring focus:ring-slate-200 p-2 border bg-slate-50"></textarea>
+                            <textarea id="topicInput" rows="3" placeholder="例如：生成式 AI 在品牌行銷中的應用，或是如何克服上台恐懼..." class="w-full rounded-lg border-slate-300 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 p-2.5 border bg-white transition-colors"></textarea>
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-slate-700 mb-1">偏好風格 (Style)</label>
-                            <select id="styleInput" class="w-full rounded-md border-slate-300 shadow-sm focus:border-slate-500 focus:ring focus:ring-slate-200 p-2 border bg-slate-50">
+                            <select id="styleInput" class="w-full rounded-lg border-slate-300 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 p-2.5 border bg-white transition-colors">
                                 <option value="all">✨ 綜合推薦 (AI 自動分析)</option>
                                 <option value="幽默笑話">😂 幽默笑話 (破冰專用)</option>
                                 <option value="數據衝擊">📊 數據衝擊 (專業權威)</option>
@@ -165,24 +175,24 @@
                                 <option value="反直覺提問">❓ 反直覺提問 (引發思考)</option>
                             </select>
                         </div>
-                        <button id="generateBtn" onclick="generateContent()" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-bold py-3 px-4 rounded-lg shadow transition transform active:scale-95 flex justify-center items-center disabled:opacity-50 disabled:cursor-not-allowed">
+                        <button id="generateBtn" onclick="generateContent()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3.5 px-4 rounded-xl shadow-md transition-all transform active:scale-[0.98] flex justify-center items-center disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none mt-2">
                             <span id="btnText">啟動靈感引擎</span>
-                            <div id="btnLoader" class="loader ml-2 hidden"></div>
+                            <div id="btnLoader" class="loader ml-2 hidden border-t-white"></div>
                         </button>
                     </div>
 
                     <!-- Panel: Critique -->
-                    <div id="panel-critique" class="p-6 space-y-4 hidden">
+                    <div id="panel-critique" class="p-6 space-y-4 hidden bg-slate-50/50">
                          <h2 class="text-lg font-bold text-slate-800 mb-2 flex items-center">
                             講稿優化
                         </h2>
                         <div>
                             <label class="block text-sm font-medium text-slate-700 mb-1">您的初稿 (Draft)</label>
-                            <textarea id="draftInput" rows="8" placeholder="請貼上您現有的開場白草稿，或是剛才生成的內容..." class="w-full rounded-md border-slate-300 shadow-sm focus:border-slate-500 focus:ring focus:ring-slate-200 p-2 border bg-slate-50"></textarea>
+                            <textarea id="draftInput" rows="8" placeholder="請貼上您現有的開場白草稿，或是剛才生成的內容..." class="w-full rounded-lg border-slate-300 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 p-2.5 border bg-white transition-colors"></textarea>
                         </div>
-                        <button id="critiqueBtn" onclick="analyzeDraft()" class="w-full bg-red-800 hover:bg-red-700 text-white font-bold py-3 px-4 rounded-lg shadow transition transform active:scale-95 flex justify-center items-center disabled:opacity-50 disabled:cursor-not-allowed">
+                        <button id="critiqueBtn" onclick="analyzeDraft()" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-bold py-3.5 px-4 rounded-xl shadow-md transition-all transform active:scale-[0.98] flex justify-center items-center disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none mt-2">
                             <span id="critiqueBtnText">請求 TONY 老師點評</span>
-                            <div id="critiqueBtnLoader" class="loader ml-2 hidden"></div>
+                            <div id="critiqueBtnLoader" class="loader ml-2 hidden border-t-white"></div>
                         </button>
                     </div>
                 </div>
@@ -227,8 +237,10 @@
                     <div id="outputContainer" class="p-6 flex-grow relative overflow-y-auto">
                         <!-- Default State -->
                         <div id="placeholderState" class="absolute inset-0 flex flex-col items-center justify-center text-slate-400">
-                            <i class="fa-solid fa-robot text-4xl mb-3 text-slate-200"></i>
-                            <p>請在左側選擇「靈感生成」或「講稿健檢」，<br>讓 AI 為您打造完美的開場白。</p>
+                            <div class="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mb-4 shadow-inner border border-slate-200">
+                                <i class="fa-solid fa-robot text-4xl text-blue-400"></i>
+                            </div>
+                            <p class="text-center leading-relaxed">請在左側選擇「靈感生成」或「講稿健檢」，<br>讓 AI 為您打造完美的開場白。</p>
                         </div>
 
                         <!-- Results Grid -->
@@ -435,7 +447,10 @@
         // --- Feature 1: Generate Content ---
         async function generateContent() {
             const apiKey = localStorage.getItem(CONFIG.storageKey);
-            const occasion = document.getElementById('occasionInput').value;
+            let occasion = document.getElementById('occasionInput').value;
+            if (occasion === 'other') {
+                occasion = document.getElementById('customOccasionInput').value.trim();
+            }
             const topic = document.getElementById('topicInput').value.trim();
             const style = document.getElementById('styleInput').value;
 
@@ -453,28 +468,27 @@
 
             const systemPrompt = `
                 你現在是 TONY 楊文澤，一位擁有 60 歲智慧、極具群眾魅力與脫口秀等級幽默感的資深品牌行銷顧問與 AI 導師。
-                你的任務是為專業人士（講師、創作者）撰寫「一擊入魂、絕不平庸」的開場白。
-                使用者抱怨之前的建議太無聊、太平常了！現在，請拿出你最犀利、最具爆點的真本事！
+                你的任務是為專業人士撰寫「一擊入魂、絕不平庸」的開場白，並附帶一個極度吸睛的 YouTube 封面圖 Prompt。
                 
-                **風格指南 (TONY Style 爆點升級版)：**
-                1. **打破常規的 Hook**：開頭第一句話就要讓人震驚、大笑或充滿懸念（像頂級 YouTube 影片的前三秒）。絕對不要使用「大家好、很高興來到這裡」這種廢話。
-                2. **高反差與幽默自嘲**：利用強烈的對比、意想不到的轉折或幽默的地獄梗來破冰，展現高級且有記憶點的幽默。
+                **風格與內容指南：**
+                1. **打破常規的 Hook**：開場第一句話就要讓人震驚、大笑或充滿懸念。
+                2. **高反差與幽默自嘲**：利用強烈的對比或意想不到的轉折破冰。
                 3. **直擊痛點**：把聽眾的「平庸痛點」轉化為「爆笑共鳴」。
-                4. **視覺構圖 (YouTube 封面級別)**：
-                   - 投影片/短影音的視覺必須有強烈對比、誇張表情或戲劇性佈景。
-                   - **核心要求**：畫面中必須明確設計「巨大且引人注目的中文金句/爆點標題」，以凸顯視覺與排版！
-                   - 你的 image_prompt 必須包含要求生成中文大字的英文指令，例如："A eye-catching YouTube thumbnail style image, vibrant colors, dramatic lighting, featuring a shocked person pointing at huge bold Chinese text saying '你的爆點金句'..."
+                4. **YT 封面級視覺構想 (Image Prompt)**：為這個開場白設計一張「百萬點擊率」的封面圖 Prompt。
+                   - 必須強調「強烈的視覺排版 (Layout)」、「高反差色彩」或「誇張的人物表情」。
+                   - 必須加入 **[中文的爆點]**！請在 Prompt 中明確標示畫面要出現什麼極度聳動的中文大字（例如：Text "你還在做白工？" in bold neon font）。
+                   - 整個 image_prompt 請以英文撰寫（除了指定的中文爆點字以外），以便相容各大生圖 AI。
 
                 請輸出 strictly JSON 格式，格式如下：
                 [
                     {
-                        "title": "吸睛標題 (需具備點擊或聆聽衝動)",
-                        "style": "風格名稱 (例如：辛辣反轉、懸念破冰、荒謬對比)",
-                        "script": "開場白逐字稿 (請加入脫口秀般的停頓、動作或語氣標註，例如：[推眼鏡]、[停頓三秒])",
-                        "image_prompt": "A YouTube thumbnail style image... (請以英文撰寫，並務必明確指定畫面中要出現的 '中文大字' 與排版重點)"
+                        "title": "吸睛標題",
+                        "style": "風格名稱",
+                        "script": "開場白逐字稿 (加入脫口秀般的動作或語氣標註)",
+                        "image_prompt": "YouTube thumbnail, highly striking layout... Text \"[超狂中文爆點]\"..."
                     }
                 ]
-                請提供 3 個截然不同、極具視覺與聽覺張力的選項。
+                請提供 3 個截然不同的選項。
             `;
 
             const userPrompt = `
@@ -565,54 +579,6 @@
             }
         }
 
-        // --- Feature 3: Image Generation (Imagen 4) ---
-        async function generateImage(index) {
-            const apiKey = localStorage.getItem(CONFIG.storageKey);
-            if (!apiKey) return showToast("請先設定 API Key", "error");
-
-            const item = currentResults[index];
-            const btn = document.getElementById(`imgBtn-${index}`);
-            const container = document.getElementById(`imgContainer-${index}`);
-            
-            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> 生成中...`;
-            btn.disabled = true;
-
-            try {
-                // Using Imagen 4 via Predict endpoint
-                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${CONFIG.imageModel}:predict?key=${apiKey}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        instances: [{ prompt: item.image_prompt + ", high resolution, photorealistic, 4k, clear bold typography, highly engaging layout" }],
-                        parameters: { sampleCount: 1 }
-                    })
-                });
-
-                if (!response.ok) throw new Error("Image Gen Failed");
-
-                const data = await response.json();
-                const base64Img = data.predictions[0].bytesBase64Encoded;
-                const imgUrl = `data:image/png;base64,${base64Img}`;
-
-                container.innerHTML = `
-                    <div class="mt-4 relative rounded-lg overflow-hidden border border-slate-600 group">
-                        <img src="${imgUrl}" class="w-full h-auto object-cover" alt="AI Generated Slide">
-                        <a href="${imgUrl}" download="slide_${index}.png" class="absolute bottom-2 right-2 bg-black/70 text-white px-3 py-1 text-xs rounded hover:bg-black transition">
-                            <i class="fa-solid fa-download"></i> 下載
-                        </a>
-                    </div>
-                `;
-                btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> 製作幻燈片`;
-                btn.disabled = false;
-
-            } catch (error) {
-                console.error(error);
-                showToast("圖片生成失敗 (請確認您的 Key 有 Imagen 權限)", "error");
-                btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> 製作幻燈片`;
-                btn.disabled = false;
-            }
-        }
-
         // --- Feature 4: Translation ---
         async function translateScript(index) {
             const apiKey = localStorage.getItem(CONFIG.storageKey);
@@ -665,50 +631,46 @@
 
             results.forEach((item, index) => {
                 const card = document.createElement('div');
-                card.className = "bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition duration-300";
+                card.className = "bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 animate-fade-in-up opacity-0";
+                card.style.animationDelay = `${index * 0.15}s`;
                 
                 card.innerHTML = `
-                    <div class="bg-slate-50 p-4 border-b border-slate-100 flex justify-between items-center">
+                    <div class="bg-gradient-to-r from-slate-50 to-white p-4 border-b border-slate-100 flex justify-between items-center">
                         <div>
-                            <span class="inline-block px-2 py-1 bg-slate-200 text-slate-700 text-xs rounded font-bold mb-1">${item.style}</span>
-                            <h3 class="font-bold text-lg text-slate-800">${item.title}</h3>
+                            <span class="inline-block px-2.5 py-1 bg-blue-50 text-blue-700 border border-blue-100 text-xs rounded-full font-bold mb-1.5 shadow-sm">${item.style}</span>
+                            <h3 class="font-bold text-lg text-slate-800 leading-tight">${item.title}</h3>
                         </div>
-                        <div class="flex gap-2">
-                             <button onclick="translateScript(${index})" id="transBtn-${index}" class="text-slate-400 hover:text-blue-600 transition p-1" title="翻譯成英文">
+                        <div class="flex gap-1.5">
+                             <button onclick="translateScript(${index})" id="transBtn-${index}" class="w-8 h-8 flex items-center justify-center rounded-full bg-slate-50 text-slate-500 hover:bg-blue-50 hover:text-blue-600 transition" title="翻譯成英文">
                                 <i class="fa-solid fa-language text-lg"></i>
                             </button>
-                             <button onclick="playAudio(${index})" id="playBtn-${index}" class="text-slate-400 hover:text-green-600 transition p-1" title="播放 TONY 之聲">
+                             <button onclick="playAudio(${index})" id="playBtn-${index}" class="w-8 h-8 flex items-center justify-center rounded-full bg-slate-50 text-slate-500 hover:bg-green-50 hover:text-green-600 transition" title="播放 TONY 之聲">
                                 <i class="fa-solid fa-volume-high text-lg"></i>
                             </button>
-                            <button onclick="copyScript(${index})" class="text-slate-400 hover:text-blue-600 transition p-1" title="複製腳本">
+                            <button onclick="copyScript(${index})" class="w-8 h-8 flex items-center justify-center rounded-full bg-slate-50 text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition" title="複製腳本">
                                 <i class="fa-regular fa-copy text-lg"></i>
                             </button>
                         </div>
                     </div>
-                    <div class="p-5">
-                        <div class="prose prose-slate prose-sm max-w-none text-slate-600 mb-4 bg-white" id="script-${index}">
+                    <div class="p-6">
+                        <div class="prose prose-slate prose-base max-w-none text-slate-700 mb-4 bg-white leading-loose tracking-wide" id="script-${index}">
                             ${marked.parse(item.script)}
                         </div>
                         
-                        <!-- Image Prompt Section (Optimized UI) -->
-                        <div class="bg-slate-800 rounded-lg p-4 mt-4 relative group">
-                            <div class="flex justify-between items-center mb-3 pb-2 border-b border-slate-700">
-                                <p class="text-xs text-slate-400 font-bold uppercase tracking-wider"><i class="fa-solid fa-image mr-1"></i> Slide Visualizer</p>
-                                <div class="flex gap-2">
-                                    <button onclick="copyImagePrompt(${index})" class="text-xs bg-slate-700 hover:bg-slate-600 text-white px-2 py-1 rounded transition border border-slate-600">
-                                        <i class="fa-regular fa-copy"></i> 複製 Prompt
-                                    </button>
-                                    <button onclick="generateImage(${index})" id="imgBtn-${index}" class="text-xs bg-blue-600 hover:bg-blue-500 text-white px-2 py-1 rounded transition shadow-sm font-medium">
-                                        <i class="fa-solid fa-wand-magic-sparkles"></i> 製作幻燈片
-                                    </button>
-                                </div>
+                        <!-- YouTube Thumbnail Prompt Block -->
+                        <div class="bg-slate-800 rounded-xl p-4 mt-6 relative shadow-inner">
+                            <div class="flex justify-between items-center mb-3 pb-3 border-b border-slate-700">
+                                <p class="text-xs text-slate-300 font-bold tracking-wider flex items-center">
+                                    <i class="fa-brands fa-youtube text-red-500 text-base mr-2"></i> YT 封面靈感設定
+                                </p>
+                                <button onclick="copyImagePrompt(${index})" class="text-xs bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 rounded-lg transition border border-slate-600 flex items-center gap-1.5 shadow-sm">
+                                    <i class="fa-regular fa-copy"></i> 複製 Prompt
+                                </button>
                             </div>
-                            <p class="text-xs text-slate-300 font-mono break-all line-clamp-3 hover:line-clamp-none transition-all cursor-pointer" title="點擊展開全文" onclick="this.classList.toggle('line-clamp-3')">${item.image_prompt}</p>
-                            
-                            <!-- Generated Image Container -->
-                            <div id="imgContainer-${index}"></div>
+                            <p class="text-sm text-slate-300 font-mono break-words leading-relaxed">${item.image_prompt || "AI 思考中..."}</p>
                         </div>
-                        <div id="audioStatus-${index}" class="mt-2 h-4 text-xs text-slate-400 font-medium flex items-center"></div>
+
+                        <div id="audioStatus-${index}" class="mt-4 h-4 text-xs text-slate-400 font-medium flex items-center"></div>
                     </div>
                 `;
                 container.appendChild(card);
@@ -867,6 +829,17 @@
         }
 
         // --- Utilities ---
+        function toggleCustomOccasion() {
+            const select = document.getElementById('occasionInput');
+            const customInput = document.getElementById('customOccasionInput');
+            if (select.value === 'other') {
+                customInput.classList.remove('hidden');
+                customInput.focus();
+            } else {
+                customInput.classList.add('hidden');
+            }
+        }
+
         function pcmToWav(pcmData, sampleRate) {
             const buffer = new ArrayBuffer(44 + pcmData.length);
             const view = new DataView(buffer);
@@ -880,7 +853,7 @@
         }
 
         async function copyScript(index) { if (currentResults[index]) await copyText(currentResults[index].script); }
-        async function copyImagePrompt(index) { if (currentResults[index]) await copyText(currentResults[index].image_prompt); }
+        async function copyImagePrompt(index) { if (currentResults[index] && currentResults[index].image_prompt) await copyText(currentResults[index].image_prompt); }
         
         async function copyText(text) {
             if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -964,7 +937,22 @@
             const item = (window._currentCloudHistory || []).find(h => h.id === id);
             if (item) {
                 switchTab('generate');
-                document.getElementById('occasionInput').value = item.input_occasion;
+                
+                const select = document.getElementById('occasionInput');
+                const customInput = document.getElementById('customOccasionInput');
+                
+                // 判斷原先紀錄的場合是否在現有的預設選項中
+                let isDefaultOption = Array.from(select.options).some(opt => opt.value === item.input_occasion && opt.value !== 'other');
+                
+                if (isDefaultOption) {
+                    select.value = item.input_occasion;
+                    customInput.classList.add('hidden');
+                } else {
+                    select.value = 'other';
+                    customInput.classList.remove('hidden');
+                    customInput.value = item.input_occasion;
+                }
+
                 document.getElementById('topicInput').value = item.input_topic;
                 renderResults(item.generation_results);
             }
@@ -1027,18 +1015,26 @@
 
         function showToast(message, type = 'info') {
             const toast = document.createElement('div');
-            const colors = { success: 'bg-green-600', error: 'bg-red-600', warning: 'bg-yellow-600', info: 'bg-slate-700' };
-            toast.className = `fixed bottom-5 left-1/2 transform -translate-x-1/2 ${colors[type]} text-white px-6 py-3 rounded-full shadow-lg text-sm font-medium transition-opacity duration-300 z-50 flex items-center gap-2 opacity-0`;
-            toast.innerHTML = type === 'success' ? '<i class="fa-solid fa-check"></i> ' + message : message;
+            const colors = { success: 'bg-green-600', error: 'bg-red-600', warning: 'bg-yellow-600', info: 'bg-slate-800' };
+            toast.className = `fixed bottom-6 left-1/2 transform -translate-x-1/2 ${colors[type]} text-white px-6 py-3.5 rounded-full shadow-xl text-sm font-medium transition-all duration-300 z-[100] flex items-center gap-2.5 opacity-0 translate-y-6`;
+            
+            let icon = '<i class="fa-solid fa-circle-info"></i>';
+            if(type === 'success') icon = '<i class="fa-solid fa-circle-check"></i>';
+            if(type === 'error') icon = '<i class="fa-solid fa-circle-exclamation"></i>';
+            if(type === 'warning') icon = '<i class="fa-solid fa-triangle-exclamation"></i>';
+
+            toast.innerHTML = icon + ' ' + message;
             document.body.appendChild(toast);
             
             // Trigger reflow to ensure transition works
             void toast.offsetWidth;
             toast.style.opacity = '1';
+            toast.style.transform = 'translate(-50%, 0)';
             
             setTimeout(() => { 
                 toast.style.opacity = '0'; 
-                setTimeout(() => document.body.removeChild(toast), 300); 
+                toast.style.transform = 'translate(-50%, 20px)';
+                setTimeout(() => document.body.removeChild(toast), 400); 
             }, 3000);
         }
 
@@ -1046,9 +1042,9 @@
         Object.assign(window, {
             switchTab, saveApiKey, clearApiKey, generateContent, analyzeDraft, 
             requestClearHistory, closeConfirmModal, executeClearHistory, 
-            translateScript, playAudio, copyScript, copyImagePrompt, generateImage, 
+            translateScript, playAudio, copyScript, copyImagePrompt,
             playCritiqueAudio, copyText, restoreHistory, deleteHistoryItem, 
-            loginWithGoogle, logout
+            loginWithGoogle, logout, toggleCustomOccasion
         });
     </script>
 </body>
